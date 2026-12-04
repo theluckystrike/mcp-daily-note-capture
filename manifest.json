@@ -1,0 +1,11 @@
+{
+  "id": "mcp-daily-note-capture",
+  "name": "MCP Daily Note Capture",
+  "version": "1.0.0",
+  "minAppVersion": "1.6.0",
+  "description": "Allow MCP desktop agents to append structured tasks, links, and meeting notes to today's daily note.",
+  "author": "Mike (NoteMods)",
+  "authorUrl": "https://notemods.com/",
+  "fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565",
+  "isDesktopOnly": false
+}

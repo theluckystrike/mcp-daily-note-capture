@@ -1,12 +1,13 @@
-import { App, Notice, Plugin, PluginSettingTab } from 'obsidian';
+import { App, Notice, Plugin, PluginSettingTab, Setting } from 'obsidian';
 import { renderProValueCard, PRO_TOOLS_URL, PRO_STARTER_VAULT_URL, PRO_MONTHLY_CHECKOUT_URL } from './license/pro-value-card';
 export * from './core';
 
 interface PluginSettings {
 	enabled: boolean;
+	defaultHeading: string;
 }
 
-const DEFAULT_SETTINGS: PluginSettings = { enabled: true };
+const DEFAULT_SETTINGS: PluginSettings = { enabled: true, defaultHeading: '## Inbox' };
 
 export default class McpDailyNoteCapturePlugin extends Plugin {
 	settings: PluginSettings = { ...DEFAULT_SETTINGS };
@@ -18,10 +19,14 @@ export default class McpDailyNoteCapturePlugin extends Plugin {
 			id: 'run-mcp-daily-note-capture',
 			name: 'Open MCP Daily Note Capture',
 			callback: () => {
-				new Notice('MCP Daily Note Capture is ready in your vault.');
+				new Notice(`MCP Daily Note Capture is ready (target heading: ${this.settings.defaultHeading}).`);
 			},
 		});
 		this.addSettingTab(new SettingsTab(this.app, this));
+	}
+
+	async saveSettings(): Promise<void> {
+		await this.saveData(this.settings);
 	}
 
 	onunload(): void {
@@ -41,10 +46,22 @@ class SettingsTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 		containerEl.createEl('h2', { text: 'MCP Daily Note Capture' });
+		new Setting(containerEl)
+			.setName('Default capture heading')
+			.setDesc('Heading under which MCP agents append new daily note items.')
+			.addText((text) =>
+				text
+					.setPlaceholder('## Inbox')
+					.setValue(this.plugin.settings.defaultHeading)
+					.onChange(async (value) => {
+						this.plugin.settings.defaultHeading = value.trim() || '## Inbox';
+						await this.plugin.saveSettings();
+					})
+			);
 		renderProValueCard(containerEl, {
 			pluginId: 'mcp-daily-note-capture',
 			surface: 'settings',
-			proFeatures: ["Route captured items under custom daily note headings", "Auto-tag captured tasks with source agent and timestamp", "Protect vault notes with strict append-only write guards"],
+			proFeatures: ['Route captured items under custom daily note headings', 'Auto-tag captured tasks with source agent and timestamp', 'Protect vault notes with strict append-only write guards'],
 		});
 		const links = containerEl.createDiv({ cls: 'pf-notemods-links' });
 		links.createEl('a', { text: 'Free Obsidian web tools', href: PRO_TOOLS_URL });

@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "date": "2026-12-06",
+  "changes": [
+    "Added fenced code block awareness so headings inside code blocks are skipped during capture.",
+    "Added link formatting, source and tag normalization, duplicate marker stripping, and optional deduplication.",
+    "Added a default capture heading setting in plugin settings."
+  ]
+}

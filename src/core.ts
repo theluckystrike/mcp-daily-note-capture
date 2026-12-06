@@ -13,6 +13,7 @@ export interface AppendOptions {
 }
 
 function normalizeTag(tag: string): string {
+	if (typeof tag !== 'string') return '';
 	const cleaned = tag.trim().replace(/^#+/, '').replace(/\s+/g, '-');
 	return cleaned ? `#${cleaned}` : '';
 }
@@ -21,23 +22,33 @@ function stripLeadingMarker(text: string): string {
 	return text.replace(/^(?:[-*+]\s+\[[ xX]\]\s+|[-*+]\s+)/, '').trim();
 }
 
-export function formatCaptureLine(item: CaptureItem): string {
-	const raw = (item.text || '').replace(/^\ufeff/, '').replace(/\r?\n/g, ' ').trim();
+export function normalizeHeading(heading: string | null | undefined, fallback = '## Inbox'): string {
+	const raw = typeof heading === 'string' ? heading.replace(/^\ufeff/, '').replace(/\r?\n/g, ' ').trim() : '';
+	if (!raw) return fallback;
+	const parsed = parseHeadingLine(raw);
+	return parsed ? parsed.raw : `## ${raw}`;
+}
+
+export function formatCaptureLine(item: CaptureItem | null | undefined): string {
+	if (!item || typeof item !== 'object') return '';
+	const raw = (typeof item.text === 'string' ? item.text : '').replace(/^\ufeff/, '').replace(/\r?\n/g, ' ').trim();
 	const clean = stripLeadingMarker(raw);
-	const cleanUrl = (item.url || '').trim();
+	const cleanUrl = (typeof item.url === 'string' ? item.url : '').trim();
 	if (!clean && !cleanUrl) return '';
 
 	let body = clean;
 	if (item.kind === 'link' && cleanUrl) {
 		body = clean ? `[${clean}](${cleanUrl})` : `<${cleanUrl}>`;
 	} else if (cleanUrl && !clean.includes(cleanUrl)) {
-		body = `${clean} (${cleanUrl})`;
+		body = clean ? `${clean} (${cleanUrl})` : `<${cleanUrl}>`;
 	}
 
 	const prefix = item.kind === 'task' ? '- [ ] ' : '- ';
-	const suffix = item.timestamp ? ` (${item.timestamp.trim()})` : '';
-	const sourceTag = item.source ? normalizeTag(item.source) : '';
-	const tags = [...new Set([...(item.tags ?? []).map(normalizeTag), sourceTag].filter(Boolean))];
+	const cleanTimestamp = typeof item.timestamp === 'string' ? item.timestamp.trim() : '';
+	const suffix = cleanTimestamp ? ` (${cleanTimestamp})` : '';
+	const sourceTag = typeof item.source === 'string' && item.source.trim() ? normalizeTag(item.source) : '';
+	const rawTags = Array.isArray(item.tags) ? item.tags : [];
+	const tags = [...new Set([...rawTags.map(normalizeTag), sourceTag].filter(Boolean))];
 	const tagSuffix = tags.length > 0 ? ` ${tags.join(' ')}` : '';
 	return `${prefix}${body}${suffix}${tagSuffix}`;
 }

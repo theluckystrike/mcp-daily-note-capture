@@ -1,6 +1,6 @@
 {
   "name": "mcp-daily-note-capture",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Allow MCP desktop agents to append structured tasks, links, and meeting notes to today's daily note.",
   "main": "main.js",
   "scripts": {
